@@ -1,0 +1,19 @@
+{
+  "id": "ensalada",
+  "nombre": "ensalada césar",
+  "raciones": 2,
+  "ingredientes": [
+    {"nombre": "lechuga", "cantidad": 1, "unidad": ""},
+    {"nombre": "pechuga de pollo", "cantidad": 200, "unidad": "gramos"},
+    {"nombre": "pan", "cantidad": 2, "unidad": "rebanadas"},
+    {"nombre": "queso parmesano", "cantidad": 40, "unidad": "gramos"},
+    {"nombre": "salsa césar", "cantidad": 4, "unidad": "cucharadas"}
+  ],
+  "pasos": [
+    {"texto": "Lava la lechuga, sécala y córtala en trozos.", "ingredientes": ["lechuga"]},
+    {"texto": "Corta el pan en dados y tuéstalo en una sartén unos cinco minutos.", "ingredientes": ["pan"], "minutos": 5},
+    {"texto": "Haz la pechuga a la plancha y córtala en tiras.", "ingredientes": ["pechuga de pollo"]},
+    {"texto": "Mezcla la lechuga, el pollo y el pan en un bol.", "ingredientes": ["lechuga", "pechuga de pollo", "pan"]},
+    {"texto": "Añade la salsa y el parmesano por encima y sirve.", "ingredientes": ["salsa césar", "queso parmesano"]}
+  ]
+}

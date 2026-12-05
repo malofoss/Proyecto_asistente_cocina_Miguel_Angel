@@ -1,0 +1,20 @@
+{
+  "id": "tortilla",
+  "nombre": "tortilla de patatas",
+  "raciones": 4,
+  "ingredientes": [
+    {"nombre": "patatas", "cantidad": 600, "unidad": "gramos"},
+    {"nombre": "huevos", "cantidad": 6, "unidad": ""},
+    {"nombre": "cebolla", "cantidad": 1, "unidad": ""},
+    {"nombre": "aceite de oliva", "cantidad": 250, "unidad": "mililitros"},
+    {"nombre": "sal", "cantidad": 1, "unidad": "pizca"}
+  ],
+  "pasos": [
+    {"texto": "Pela las patatas y la cebolla y córtalas en láminas finas.", "ingredientes": ["patatas", "cebolla"]},
+    {"texto": "Calienta el aceite en una sartén a fuego medio.", "ingredientes": ["aceite de oliva"]},
+    {"texto": "Echa las patatas y la cebolla y fríelas a fuego lento hasta que estén blandas, unos veinte minutos.", "ingredientes": ["patatas", "cebolla"], "minutos": 20},
+    {"texto": "Bate los huevos en un bol con una pizca de sal.", "ingredientes": ["huevos", "sal"]},
+    {"texto": "Escurre las patatas, mézclalas con el huevo y deja reposar cinco minutos.", "minutos": 5},
+    {"texto": "Cuaja la mezcla en la sartén unos tres minutos por cada lado, dándole la vuelta con un plato.", "minutos": 6}
+  ]
+}

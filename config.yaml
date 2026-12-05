@@ -1,0 +1,23 @@
+# Configuración del asistente. Las rutas son relativas a la raíz del proyecto.
+recetas_dir: recetas
+
+asr:
+  modelo: modelos/vosk-model-small-es-0.42
+  frecuencia: 16000
+  # Por debajo de confianza_minima se pide repetir siempre.
+  # Entre confianza_minima y confianza_dudosa se actúa solo si la frase es una
+  # orden conocida (todas se pueden deshacer o piden confirmación); si no, se
+  # pide repetir. En las pruebas, frases correctas salían con 0,55.
+  confianza_minima: 0.35
+  confianza_dudosa: 0.6
+
+tts:
+  voz: modelos/piper/es_ES-davefx-medium.onnx
+  # 1.0 es la velocidad normal; más alto, más despacio. También se cambia
+  # hablando: "habla más despacio" / "habla más rápido".
+  velocidad: 1.0
+
+# Pitido corto al oír una frase y tono de alarma en los temporizadores.
+sonidos: true
+
+log_latencia: logs/latencia.csv

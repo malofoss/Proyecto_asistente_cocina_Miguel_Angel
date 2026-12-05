@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Asistente de cocina</title>
+<style>
+  :root {
+    --fondo: #f7f3ee;
+    --tarjeta: #ffffff;
+    --texto: #2b2420;
+    --suave: #7a6e66;
+    --linea: #e8e0d8;
+    --acento: #c8553d;
+    --acento-suave: #fbe9e4;
+    --ok: #2f7d5b;
+    --ok-suave: #e3f3ec;
+    --aviso: #b7791f;
+    --aviso-suave: #fdf3e1;
+    --burbuja-usuario: #2b2420;
+    --texto-usuario: #ffffff;
+    --sombra: 0 1px 2px rgba(43, 36, 32, .06), 0 4px 16px rgba(43, 36, 32, .06);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --fondo: #1b1715;
+      --tarjeta: #26201d;
+      --texto: #f3ece6;
+      --suave: #a89b92;
+      --linea: #3a322d;
+      --acento: #e0735a;
+      --acento-suave: #3a2620;
+      --ok: #5cc296;
+      --ok-suave: #1e3329;
+      --aviso: #e7b44f;
+      --aviso-suave: #3a2f1a;
+      --burbuja-usuario: #f3ece6;
+      --texto-usuario: #1b1715;
+      --sombra: none;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--fondo);
+    color: var(--texto);
+    font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  header {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 16px 24px; border-bottom: 1px solid var(--linea); background: var(--tarjeta);
+    position: sticky; top: 0; z-index: 2;
+  }
+  header h1 { font-size: 18px; margin: 0; font-weight: 650; }
+  header h1 span { color: var(--suave); font-weight: 400; }
+  .estado-mic {
+    display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px;
+    border-radius: 999px; font-size: 14px; font-weight: 600;
+    background: var(--linea); color: var(--suave); white-space: nowrap;
+  }
+  .estado-mic .punto { width: 10px; height: 10px; border-radius: 50%; background: currentColor; }
+  .estado-mic[data-que="escuchando"] { background: var(--ok-suave); color: var(--ok); }
+  .estado-mic[data-que="escuchando"] .punto { animation: latido 1.4s ease-in-out infinite; }
+  .estado-mic[data-que="pensando"] { background: var(--aviso-suave); color: var(--aviso); }
+  .estado-mic[data-que="hablando"] { background: var(--acento-suave); color: var(--acento); }
+  @keyframes latido { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .35; transform: scale(.7); } }
+
+  main {
+    display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(320px, 1fr); gap: 20px;
+    padding: 20px 24px; max-width: 1280px; margin: 0 auto;
+  }
+  .tarjeta { background: var(--tarjeta); border: 1px solid var(--linea); border-radius: 16px; box-shadow: var(--sombra); }
+  .columna { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+
+  /* Paso actual */
+  .paso { padding: 28px; }
+  .paso .receta { color: var(--suave); font-size: 15px; margin: 0 0 4px; }
+  .paso .numero { font-size: 40px; font-weight: 750; letter-spacing: -.02em; margin: 0; line-height: 1.1; }
+  .paso .numero small { font-size: 22px; color: var(--suave); font-weight: 500; }
+  .paso .texto { font-size: 26px; line-height: 1.4; margin: 16px 0 0; text-wrap: pretty; }
+  .barra { height: 8px; background: var(--linea); border-radius: 999px; margin-top: 22px; overflow: hidden; }
+  .barra div { height: 100%; width: 0; background: var(--acento); border-radius: 999px; transition: width .4s ease; }
+  .pastillas { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  .pastilla { padding: 6px 12px; border-radius: 999px; background: var(--acento-suave); color: var(--acento); font-size: 15px; font-weight: 600; }
+  .vacio { color: var(--suave); }
+
+  /* Botones grandes: se pueden pulsar con un nudillo */
+  .botones { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  button {
+    font: inherit; font-weight: 650; border-radius: 12px; border: 1px solid var(--linea);
+    background: var(--tarjeta); color: var(--texto); padding: 16px 10px; cursor: pointer; min-height: 56px; min-width: 0;
+  }
+  button:hover { border-color: var(--suave); }
+  button:focus-visible, input:focus-visible { outline: 3px solid var(--acento); outline-offset: 2px; }
+  button.principal { background: var(--acento); border-color: var(--acento); color: #fff; }
+
+  .seccion { padding: 20px 24px; }
+  .seccion h2 { font-size: 14px; text-transform: uppercase; letter-spacing: .06em; color: var(--suave); margin: 0 0 12px; font-weight: 650; }
+
+  /* Temporizadores */
+  .temporizadores { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; }
+  .temporizador { display: flex; align-items: center; gap: 14px; padding: 12px; border-radius: 12px; background: var(--fondo); }
+  .temporizador svg { flex: none; }
+  .temporizador .tiempo { font-size: 26px; font-weight: 750; font-variant-numeric: tabular-nums; line-height: 1.1; }
+  .temporizador .etiqueta { color: var(--suave); font-size: 14px; }
+  .temporizador.acabado { background: var(--acento-suave); animation: parpadeo 1s ease-in-out 6; }
+  @keyframes parpadeo { 50% { background: var(--acento); color: #fff; } }
+
+  /* Ingredientes */
+  .ingredientes { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+  .ingredientes li { padding: 8px 12px; border-radius: 10px; display: flex; gap: 10px; align-items: baseline; }
+  .ingredientes li::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--linea); flex: none; transform: translateY(-1px); }
+  .ingredientes li.en-paso { background: var(--acento-suave); font-weight: 600; }
+  .ingredientes li.en-paso::before { background: var(--acento); }
+
+  /* Conversación */
+  .chat { display: flex; flex-direction: column; height: calc(100vh - 110px); position: sticky; top: 90px; }
+  .mensajes { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 10px; }
+  .burbuja { max-width: 85%; padding: 10px 14px; border-radius: 16px; line-height: 1.45; }
+  .burbuja.asistente { background: var(--fondo); border-bottom-left-radius: 4px; align-self: flex-start; }
+  .burbuja.asistente.alarma { background: var(--acento); color: #fff; font-weight: 650; }
+  .burbuja.usuario { background: var(--burbuja-usuario); color: var(--texto-usuario); border-bottom-right-radius: 4px; align-self: flex-end; }
+  .burbuja.usuario.dudoso { opacity: .6; }
+  .meta { font-size: 12px; color: var(--suave); margin-top: -4px; }
+  .meta.usuario { align-self: flex-end; }
+  form { display: flex; gap: 8px; padding: 14px; border-top: 1px solid var(--linea); }
+  input {
+    flex: 1; min-width: 0; font: inherit; padding: 12px 14px; border-radius: 12px;
+    border: 1px solid var(--linea); background: var(--fondo); color: var(--texto);
+  }
+  .conexion { padding: 10px 14px; background: var(--aviso-suave); color: var(--aviso); font-size: 14px; display: none; }
+  .conexion.visible { display: block; }
+
+  @media (max-width: 860px) {
+    main { grid-template-columns: minmax(0, 1fr); padding: 16px; }
+    header { padding: 12px 16px; }
+    .chat { height: 70vh; position: static; }
+    .paso { padding: 20px; }
+    .paso .numero { font-size: 32px; }
+    .paso .texto { font-size: 21px; }
+    header h1 span { display: none; }
+    .botones button { padding: 14px 6px; font-size: 15px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>🍳 Asistente de cocina <span>· manos libres</span></h1>
+  <div class="estado-mic" id="mic" data-que="conectando" role="status" aria-live="polite">
+    <span class="punto"></span><span id="mic-texto">Conectando…</span>
+  </div>
+</header>
+
+<main>
+  <div class="columna">
+    <section class="tarjeta paso" aria-live="polite">
+      <p class="receta" id="receta">Ninguna receta elegida</p>
+      <p class="numero" id="numero">¿Qué cocinamos?</p>
+      <p class="texto" id="texto-paso">Di el nombre de una receta, o pulsa una:</p>
+      <div class="pastillas" id="recetas"></div>
+      <div class="barra" aria-hidden="true"><div id="barra"></div></div>
+    </section>
+
+    <div class="botones">
+      <button type="button" data-decir="anterior">◀ Anterior</button>
+      <button type="button" data-decir="repíteme">↻ Repetir</button>
+      <button type="button" class="principal" data-decir="siguiente">Siguiente ▶</button>
+    </div>
+
+    <section class="tarjeta seccion">
+      <h2>Temporizadores</h2>
+      <div class="temporizadores" id="temporizadores"><p class="vacio">Ninguno en marcha. Di «pon el temporizador» en un paso con tiempo.</p></div>
+    </section>
+
+    <section class="tarjeta seccion">
+      <h2>Ingredientes</h2>
+      <ul class="ingredientes" id="ingredientes"><li class="vacio">Elige una receta para verlos.</li></ul>
+    </section>
+  </div>
+
+  <section class="tarjeta chat" aria-label="Conversación">
+    <div class="conexion" id="conexion">Se ha perdido la conexión con el asistente. Reintentando…</div>
+    <div class="mensajes" id="mensajes" aria-live="polite"></div>
+    <form id="formulario">
+      <input id="entrada" autocomplete="off" placeholder="Escribe si hay mucho ruido… (p. ej. siguiente)" aria-label="Escribir al asistente">
+      <button type="submit" class="principal">Enviar</button>
+    </form>
+  </section>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const ACTIVIDAD = {
+  escuchando: "Te escucho", pensando: "Pensando…", hablando: "Hablando…",
+  conectando: "Conectando…", texto: "Modo escrito",
+};
+let temporizadores = [];   // [{etiqueta, segundos, fin (ms del reloj del navegador)}]
+
+function actividad(que) {
+  $("mic").dataset.que = que;
+  $("mic-texto").textContent = ACTIVIDAD[que] || que;
+}
+
+function burbuja(ev) {
+  const caja = $("mensajes");
+  const b = document.createElement("div");
+  b.className = "burbuja " + ev.tipo + (ev.alarma ? " alarma" : "") + (ev.tipo === "usuario" && !ev.entendido ? " dudoso" : "");
+  b.textContent = (ev.alarma ? "⏰ " : "") + ev.texto;
+  caja.appendChild(b);
+  if (ev.tipo === "usuario") {
+    const m = document.createElement("div");
+    m.className = "meta usuario";
+    const via = ev.via === "escrito" ? "escrito" : "🎤 confianza " + Math.round(ev.confianza * 100) + " %";
+    m.textContent = via + (ev.entendido ? "" : " · no entendido");
+    caja.appendChild(m);
+  }
+  caja.scrollTop = caja.scrollHeight;
+}
+
+function pintarEstado(e) {
+  if (!e || !e.estado) return;
+  const pastillas = $("recetas");
+  pastillas.innerHTML = "";
+  if (!e.receta) {
+    $("receta").textContent = "Ninguna receta elegida";
+    $("numero").textContent = "¿Qué cocinamos?";
+    $("texto-paso").textContent = "Di el nombre de una receta, o pulsa una:";
+    for (const nombre of e.recetas || []) {
+      const p = document.createElement("button");
+      p.type = "button"; p.className = "pastilla"; p.textContent = nombre;
+      p.onclick = () => decir("quiero hacer " + nombre);
+      pastillas.appendChild(p);
+    }
+    $("barra").style.width = "0";
+  } else {
+    $("receta").textContent = e.receta + " · " + e.raciones + " personas";
+    if (e.paso === 0) {
+      $("numero").innerHTML = "Listo para empezar";
+      $("texto-paso").textContent = "Di «siguiente» para el primer paso.";
+    } else {
+      $("numero").innerHTML = "Paso " + e.paso + " <small>de " + e.total + "</small>";
+      $("texto-paso").textContent = e.texto_paso;
+    }
+    $("barra").style.width = (e.total ? 100 * e.paso / e.total : 0) + "%";
+  }
+  if (e.pendiente) {
+    $("numero").innerHTML = e.pendiente === "salir" ? "¿Salir?" : "¿Cambiar de receta?";
+    $("texto-paso").textContent = "Responde «sí» o «no».";
+  }
+
+  const lista = $("ingredientes");
+  lista.innerHTML = "";
+  if (!e.ingredientes || !e.ingredientes.length) {
+    lista.innerHTML = '<li class="vacio">Elige una receta para verlos.</li>';
+  }
+  for (const i of e.ingredientes || []) {
+    const li = document.createElement("li");
+    li.textContent = i.texto;
+    if (i.en_paso) { li.className = "en-paso"; li.title = "Se usa en este paso"; }
+    lista.appendChild(li);
+  }
+
+  const ahora = Date.now();
+  temporizadores = (e.temporizadores || []).map(t => ({ ...t, fin: ahora + t.restantes * 1000 }));
+  pintarTemporizadores();
+}
+
+function formato(seg) {
+  seg = Math.max(0, Math.ceil(seg));
+  const m = Math.floor(seg / 60), s = seg % 60;
+  return m + ":" + String(s).padStart(2, "0");
+}
+
+function pintarTemporizadores() {
+  const caja = $("temporizadores");
+  if (!temporizadores.length) {
+    if (!caja.querySelector(".acabado")) {
+      caja.innerHTML = '<p class="vacio">Ninguno en marcha. Di «pon el temporizador» en un paso con tiempo.</p>';
+    }
+    return;
+  }
+  caja.innerHTML = "";
+  const R = 22, C = 2 * Math.PI * R;
+  for (const t of temporizadores) {
+    const quedan = (t.fin - Date.now()) / 1000;
+    const fraccion = Math.max(0, Math.min(1, quedan / t.segundos));
+    const d = document.createElement("div");
+    d.className = "temporizador" + (quedan <= 0 ? " acabado" : "");
+    d.innerHTML =
+      '<svg width="54" height="54" viewBox="0 0 54 54" aria-hidden="true">' +
+      '<circle cx="27" cy="27" r="' + R + '" fill="none" stroke="var(--linea)" stroke-width="6"/>' +
+      '<circle cx="27" cy="27" r="' + R + '" fill="none" stroke="var(--acento)" stroke-width="6" stroke-linecap="round"' +
+      ' stroke-dasharray="' + C + '" stroke-dashoffset="' + (C * (1 - fraccion)) + '" transform="rotate(-90 27 27)"/></svg>' +
+      '<div><div class="tiempo">' + formato(quedan) + '</div><div class="etiqueta"></div></div>';
+    d.querySelector(".etiqueta").textContent = t.etiqueta ? "Temporizador " + t.etiqueta : "Temporizador";
+    caja.appendChild(d);
+  }
+}
+setInterval(pintarTemporizadores, 250);
+
+async function decir(texto) {
+  texto = texto.trim();
+  if (!texto) return;
+  try {
+    await fetch("/api/decir", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ texto }) });
+  } catch (e) {
+    $("conexion").classList.add("visible");
+  }
+}
+
+$("formulario").addEventListener("submit", (ev) => {
+  ev.preventDefault();
+  decir($("entrada").value);
+  $("entrada").value = "";
+});
+document.querySelectorAll("[data-decir]").forEach(b => b.addEventListener("click", () => decir(b.dataset.decir)));
+
+function conectar() {
+  const fuente = new EventSource("/api/eventos");
+  fuente.onopen = () => $("conexion").classList.remove("visible");
+  fuente.onerror = () => { $("conexion").classList.add("visible"); actividad("conectando"); };
+  fuente.onmessage = (m) => {
+    const ev = JSON.parse(m.data);
+    if (ev.tipo === "inicio") {
+      $("mensajes").innerHTML = "";
+      (ev.historial || []).forEach(burbuja);
+      pintarEstado(ev.estado);
+      actividad(ev.actividad || "escuchando");
+    } else if (ev.tipo === "usuario" || ev.tipo === "asistente") {
+      burbuja(ev);
+    } else if (ev.tipo === "estado") {
+      pintarEstado(ev.estado);
+    } else if (ev.tipo === "actividad") {
+      actividad(ev.que);
+    }
+  };
+}
+conectar();
+</script>
+</body>
+</html>
